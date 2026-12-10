@@ -11,6 +11,19 @@ import time
 import urllib.request
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        raise ValueError('redirect refused')
+
+
+def _open(url, timeout):
+    if not url.startswith('https://'):
+        raise ValueError('HTTPS required')
+    # pkg.cloudflareclient.com answers urllib's default Python-urllib agent with 403.
+    request = urllib.request.Request(url, headers={'User-Agent': 'oma-warp'})
+    return urllib.request.build_opener(_NoRedirect).open(request, timeout=timeout)
+
+
 class System:
     @property
     def runtime_dir(self):
@@ -35,12 +48,7 @@ class System:
                               env={**os.environ, 'LC_ALL': 'C', 'TZ': 'UTC'}, check=False)
 
     def fetch(self, url, *, timeout, limit=1048576):
-        if not url.startswith('https://'):
-            raise ValueError('HTTPS required')
-        class NoRedirect(urllib.request.HTTPRedirectHandler):
-            def redirect_request(self, *args, **kwargs):
-                raise ValueError('redirect refused')
-        with urllib.request.build_opener(NoRedirect).open(url, timeout=timeout) as response:
+        with _open(url, timeout) as response:
             body = response.read(limit + 1)
             if len(body) > limit:
                 raise ValueError('response too large')
@@ -167,13 +175,8 @@ class System:
 
     def fetch_file(self, url, destination, *, timeout, limit):
         import hashlib
-        if not url.startswith('https://'):
-            raise ValueError('HTTPS required')
-        class NoRedirect(urllib.request.HTTPRedirectHandler):
-            def redirect_request(self, *args, **kwargs):
-                raise ValueError('redirect refused')
         digest, size = hashlib.sha256(), 0
-        with urllib.request.build_opener(NoRedirect).open(url, timeout=timeout) as response:
+        with _open(url, timeout) as response:
             with destination.open('wb') as output:
                 while chunk := response.read(min(1048576, limit + 1 - size)):
                     size += len(chunk)
