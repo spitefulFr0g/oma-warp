@@ -31,6 +31,7 @@ needed. A full cloud means Cloudflare's trace endpoint confirmed traffic is
 **Through Cloudflare**. An outlined cloud means WARP is connected but that
 confirmation is not available yet. A crossed-out cloud indicates a Problem;
 the small dot indicates an available update or a needed restart.
+Right-click the icon to turn WARP on or off without opening the Panel.
 
 Open **Diagnostics** with the ⓘ control to see package, service, daemon,
 registration, connection, Through Cloudflare, location, DNS and latest-release
