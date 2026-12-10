@@ -179,7 +179,7 @@ def test_unexpected_operation_error_still_cleans_record_and_releases_lock():
     assert not system.locked
 
 
-def test_independent_processes_share_exclusive_ownership(tmp_path):
+def test_independent_processes_share_exclusive_ownership(tmp_path, tmp_path_factory):
     """Exercise CLI contention with real kernel locks in an isolated runtime.
 
     Only System is substituted. Commands remain scripted; no host WARP facts
@@ -189,6 +189,7 @@ def test_independent_processes_share_exclusive_ownership(tmp_path):
     from oma_warp.system import System
 
     context = multiprocessing.get_context('fork')
+    cache = tmp_path_factory.mktemp('cache')
     publishing, publish = context.Event(), context.Event()
     terminal, finish = context.Event(), context.Event()
 
@@ -196,6 +197,11 @@ def test_independent_processes_share_exclusive_ownership(tmp_path):
         @property
         def runtime_dir(self):
             return tmp_path
+
+        @property
+        def cache_dir(self):
+            # Keep the host's real update cache out of the scripted status.
+            return cache
 
         def run(self, argv, *, timeout):
             return FakeSystem().run(argv, timeout=timeout)
