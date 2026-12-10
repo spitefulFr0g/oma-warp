@@ -1,5 +1,7 @@
 import hashlib
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -58,9 +60,10 @@ class BuildPackageTests(unittest.TestCase):
             build_dir = Path(temp)
             (build_dir / "PKGBUILD").write_text("pkgname=cloudflare-warp-bin")
             result = subprocess.CompletedProcess([], 1, "make output", "missing dependencies: chrpath")
-            with patch.object(packaging.os, "geteuid", return_value=1000), patch.object(
-                packaging.shutil, "which", return_value="/usr/bin/makepkg"
-            ), patch.object(packaging.subprocess, "run", return_value=result) as runner:
+            # build_package runs through the real System boundary; fake its OS calls.
+            with patch.object(os, "geteuid", return_value=1000), patch.object(
+                shutil, "which", return_value="/usr/bin/makepkg"
+            ), patch.object(subprocess, "run", return_value=result) as runner:
                 with self.assertRaisesRegex(packaging.PackagingError, "Install the missing build dependencies") as error:
                     packaging.build_package(build_dir)
                 # Dependency setup must leave sudo/pacman confirmation visible.
