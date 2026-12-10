@@ -95,6 +95,6 @@
   "auto.label": "Check every 12 h",
   "check.button": "Check now",
   "check.running": "Checking…",
-  "check.err.network": "Last check couldn't reach Cloudflare",
+  "check.err.network": "Last check couldn't download from Cloudflare",
   "check.err.verification": "Last check failed verification; kept the previous release"
 }

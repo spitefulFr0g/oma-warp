@@ -175,10 +175,10 @@ TestCase {
       { tag: "release older than installed", fixture: "update",
         change: function(d) { d.client.version = "2026.10.100.0"; d.update.available = false },
         label: "Latest release", value: "2026.9.1180.0", detail: "verified 24 h ago", tone: "normal" },
-      { tag: "check couldn't reach Cloudflare", fixture: "update", change: function(d) { d.update.last_error = "network" },
-        label: "Latest release", value: "2026.9.1180.0", detail: "verified 24 h ago", error: "Last check couldn't reach Cloudflare", tone: "normal" },
+      { tag: "check couldn't download from Cloudflare", fixture: "update", change: function(d) { d.update.last_error = "network" },
+        label: "Latest release", value: "2026.9.1180.0", detail: "verified 24 h ago", error: "Last check couldn't download from Cloudflare", tone: "normal" },
       { tag: "never verified, check failed", fixture: "off", change: function(d) { d.update.last_error = "network" },
-        label: "Latest release", value: "Never checked", error: "Last check couldn't reach Cloudflare", tone: "muted" },
+        label: "Latest release", value: "Never checked", error: "Last check couldn't download from Cloudflare", tone: "muted" },
       { tag: "not installed", fixture: "not_installed", label: "Package", value: "Not installed", tone: "bad" },
       // Only the backend's not_installed Problem says the package is absent.
       // A package database that timed out or couldn't be read leaves every
