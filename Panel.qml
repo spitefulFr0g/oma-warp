@@ -401,6 +401,8 @@ Panel {
     }
     onPressed: function(mouseButton) {
       if (mouseButton === Qt.LeftButton) root.toggle()
+      // Right-click flips WARP on or off, where the Panel's switch could.
+      else if (mouseButton === Qt.RightButton) root.flipSwitch()
     }
   }
 
